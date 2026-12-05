@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Cryptography\Tests\Random\CharacterPool;
 
-use PHPUnit\Framework\TestCase;
+use Cryptography\Tests\CustomTestCase;
 use Cryptography\Random\Type\CharacterPool\AbstractCharacterPool;
 use Cryptography\Random\Type\CharacterPool\MfaRecoveryCodeCharacterPool;
 
-class MfaRecoveryCodeCharacterPoolTest extends TestCase
+class MfaRecoveryCodeCharacterPoolTest extends CustomTestCase
 {
     private MfaRecoveryCodeCharacterPool $sut;
 
@@ -26,6 +26,7 @@ class MfaRecoveryCodeCharacterPoolTest extends TestCase
 
     public function testExtendsExpectedClass(): void
     {
+        /** @noinspection PhpConditionAlreadyCheckedInspection */
         self::assertInstanceOf(AbstractCharacterPool::class, $this->sut);
     }
 }

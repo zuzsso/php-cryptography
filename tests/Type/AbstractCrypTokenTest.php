@@ -11,10 +11,11 @@ use Cryptography\Random\Type\CharacterPool\AlphanumericCaseSensitive;
 use Cryptography\Random\Type\CharacterPool\HexadecimalLowerCaseCharacterPool;
 use Cryptography\Random\Type\CharacterPool\HexadecimalUpperCaseCharacterPool;
 use Cryptography\Random\Type\CrypToken\AbstractFixedLengthCrypToken;
+use Cryptography\Tests\CustomTestCase;
 use InvalidArgumentException;
-use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
-class AbstractCrypTokenTest extends TestCase
+class AbstractCrypTokenTest extends CustomTestCase
 {
     public function testGeneratesNewTokenIfNoneProvided(): void
     {
@@ -31,7 +32,7 @@ class AbstractCrypTokenTest extends TestCase
         self::assertCount($iterations, $actual);
     }
 
-    public function acceptsStringTokenIfMeetsRules(): array
+    public static function acceptsStringTokenIfMeetsRules(): array
     {
         $alphanumericCharacterPool = new AlphanumericCaseSensitive();
         $hexadecimalLowerCase = new HexadecimalLowerCaseCharacterPool();
@@ -44,9 +45,7 @@ class AbstractCrypTokenTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider acceptsStringTokenIfMeetsRules
-     */
+    #[DataProvider('acceptsStringTokenIfMeetsRules')]
     public function testAcceptsStringTokenIfItMeetsRules(
         AbstractCharacterPool $characterPool,
         int $length,
@@ -55,7 +54,7 @@ class AbstractCrypTokenTest extends TestCase
         self::assertNotNull($this->getParametrizedSut($characterPool, $length, $token));
     }
 
-    public function rejectsTokenIfItDoesntMeetTheRulesDataProvider(): array
+    public static function rejectsTokenIfItDoesntMeetTheRulesDataProvider(): array
     {
         $alphanumericCharacterPool = new AlphanumericCaseSensitive();
         $hexadecimalLowerCase = new HexadecimalLowerCaseCharacterPool();
@@ -72,9 +71,7 @@ class AbstractCrypTokenTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider rejectsTokenIfItDoesntMeetTheRulesDataProvider
-     */
+    #[DataProvider('rejectsTokenIfItDoesntMeetTheRulesDataProvider')]
     public function testRejectsTokenIfItDoesntMeetTheRules(
         AbstractCharacterPool $characterPool,
         int $tokenLengthInOneByteChars,

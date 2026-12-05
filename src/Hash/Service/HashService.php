@@ -77,12 +77,11 @@ class HashService implements PasswordHash, PasswordVerify, GenerateStringHash
      */
     private function hashWithParameters(string $digest, string $algo, bool $binary): string
     {
-        $result = hash($algo, $digest, $binary);
-
-        if ($result === false) {
+        try {
+            $result = hash($algo, $digest, $binary);
+        } catch (Throwable) {
             throw new HashServiceUnmanagedException('Could not create hash');
         }
-
         return $result;
     }
 }

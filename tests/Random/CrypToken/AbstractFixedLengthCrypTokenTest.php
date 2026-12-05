@@ -11,14 +11,16 @@ use Cryptography\Random\Type\CharacterPool\AlphanumericCaseSensitive;
 use Cryptography\Random\Type\CharacterPool\HexadecimalUpperCaseCharacterPool;
 use Cryptography\Random\Type\CharacterPool\NumbersCharacterPool;
 use Cryptography\Random\Type\CrypToken\AbstractFixedLengthCrypToken;
+use Cryptography\Tests\CustomTestCase;
 use InvalidArgumentException;
-use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
 use ReflectionException;
 
-class AbstractFixedLengthCrypTokenTest extends TestCase
+class AbstractFixedLengthCrypTokenTest extends CustomTestCase
 {
-    public function throwsExceptionIfInvalidLengthDataProvider(): array
+    public static function throwsExceptionIfInvalidLengthDataProvider(): array
     {
         $cp = new NumbersCharacterPool();
         return [
@@ -29,8 +31,8 @@ class AbstractFixedLengthCrypTokenTest extends TestCase
 
     /**
      * @throws ReflectionException
-     * @dataProvider throwsExceptionIfInvalidLengthDataProvider
      */
+    #[DataProvider('throwsExceptionIfInvalidLengthDataProvider')]
     public function testThrowsExceptionIfInvalidLength(AbstractCharacterPool $characterPool, int $length): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -42,7 +44,7 @@ class AbstractFixedLengthCrypTokenTest extends TestCase
         $this->getMeACustomSutPleaseThankYouEverSoMuch($characterPool, $length);
     }
 
-    public function shouldGenerateTokenOfGivenLengthDataProvider(): array
+    public static function shouldGenerateTokenOfGivenLengthDataProvider(): array
     {
         $cp = new NumbersCharacterPool();
         return [
@@ -55,8 +57,8 @@ class AbstractFixedLengthCrypTokenTest extends TestCase
 
     /**
      * @throws ReflectionException
-     * @dataProvider shouldGenerateTokenOfGivenLengthDataProvider
      */
+    #[DataProvider('shouldGenerateTokenOfGivenLengthDataProvider')]
     public function testShouldGenerateTokenOfGivenLength(AbstractCharacterPool $cp, int $lenth): void
     {
         $sut = $this->getMeACustomSutPleaseThankYouEverSoMuch($cp, $lenth);
@@ -74,7 +76,7 @@ class AbstractFixedLengthCrypTokenTest extends TestCase
         }
     }
 
-    public function throwsExceptionIfInitializingWithIncompatibleStringDataProvider(): array
+    public static function throwsExceptionIfInitializingWithIncompatibleStringDataProvider(): array
     {
         $cp = new NumbersCharacterPool();
         $ec1 = InadequateTokenLengthException::class;
@@ -101,9 +103,9 @@ class AbstractFixedLengthCrypTokenTest extends TestCase
     }
 
     /**
-     * @dataProvider throwsExceptionIfInitializingWithIncompatibleStringDataProvider
      * @throws ReflectionException
      */
+    #[DataProvider('throwsExceptionIfInitializingWithIncompatibleStringDataProvider')]
     public function testThrowsExceptionIfInitializingWithIncompatibleString(
         AbstractCharacterPool $cp,
         int $tokenLength,
@@ -117,7 +119,7 @@ class AbstractFixedLengthCrypTokenTest extends TestCase
         $this->getMeACustomSutPleaseThankYouEverSoMuch($cp, $tokenLength, $initialToken);
     }
 
-    public function shouldInitializeCorrectlyIfCompatibleTokenProvidedDataProvider(): array
+    public static function shouldInitializeCorrectlyIfCompatibleTokenProvidedDataProvider(): array
     {
         $cp1 = new NumbersCharacterPool();
         $cp2 = new AlphanumericCaseSensitive();
@@ -139,8 +141,8 @@ class AbstractFixedLengthCrypTokenTest extends TestCase
 
     /**
      * @throws ReflectionException
-     * @dataProvider shouldInitializeCorrectlyIfCompatibleTokenProvidedDataProvider
      */
+    #[DataProvider('shouldInitializeCorrectlyIfCompatibleTokenProvidedDataProvider')]
     public function testShouldInitializeCorrectlyIfCompatibleTokenProvided(
         AbstractCharacterPool $cp,
         int $tokenLength,
@@ -160,8 +162,12 @@ class AbstractFixedLengthCrypTokenTest extends TestCase
         AbstractCharacterPool $characterPool,
         int $length,
         ?string $token = null
-    ) {
-        $result = $this->getMockForAbstractClass(AbstractFixedLengthCrypToken::class, [], '', false);
+    ): MockObject | AbstractFixedLengthCrypToken {
+        $result = $this
+            ->getMockBuilder(AbstractFixedLengthCrypToken::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['getCharacterPool', 'getExpectedTokenLengthInOneByteChars'])
+            ->getMock();
 
         $result->method('getCharacterPool')->willReturn($characterPool);
         $result->method('getExpectedTokenLengthInOneByteChars')->willReturn($length);

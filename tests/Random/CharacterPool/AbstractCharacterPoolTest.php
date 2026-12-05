@@ -4,31 +4,28 @@ declare(strict_types=1);
 
 namespace Cryptography\Tests\Random\CharacterPool;
 
+use Cryptography\Tests\CustomTestCase;
 use Cryptography\Tests\Random\Mocks\GenericCharacterPoolMock;
 use InvalidArgumentException;
 use OutOfBoundsException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
-use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionException;
 use Cryptography\Random\Type\CharacterPool\AbstractCharacterPool;
 
-class AbstractCharacterPoolTest extends TestCase
+class AbstractCharacterPoolTest extends CustomTestCase
 {
-    /**
-     * @var AbstractCharacterPool | MockObject
-     */
-    private $sut;
+    private AbstractCharacterPool | MockObject $sut;
 
     public function setUp(): void
     {
         parent::setUp();
-
-        $this->sut = $this->getMockForAbstractClass(AbstractCharacterPool::class);
+        $this->sut = $this->getMockBuilder(AbstractCharacterPool::class)->getMock();
     }
 
 
-    public function throwsExceptionIfIncorrectCharPoolConfig(): array
+    public static function throwsExceptionIfIncorrectCharPoolConfig(): array
     {
         $msg1 =
             "This current implementation doesn't support multi char strings, empty strings " .
@@ -46,8 +43,8 @@ class AbstractCharacterPoolTest extends TestCase
 
     /**
      * @throws ReflectionException
-     * @dataProvider throwsExceptionIfIncorrectCharPoolConfig
      */
+    #[DataProvider('throwsExceptionIfIncorrectCharPoolConfig')]
     public function testThrowsExceptionIfRepeatedCharInPool(
         array $charsFixture,
         string $expectedExceptionClass,
@@ -61,7 +58,7 @@ class AbstractCharacterPoolTest extends TestCase
         }
     }
 
-    public function returnsCorrectCharPoolSizeDataProvider(): array
+    public static function returnsCorrectCharPoolSizeDataProvider(): array
     {
         return [
             [[], 0],
@@ -72,8 +69,8 @@ class AbstractCharacterPoolTest extends TestCase
 
     /**
      * @throws ReflectionException
-     * @dataProvider returnsCorrectCharPoolSizeDataProvider
      */
+    #[DataProvider('returnsCorrectCharPoolSizeDataProvider')]
     public function testReturnsCorrectCharPoolSize(array $charsFixture, int $expected): void
     {
         foreach ($charsFixture as $char) {
@@ -113,7 +110,7 @@ class AbstractCharacterPoolTest extends TestCase
         self::assertEquals('abc', $actual);
     }
 
-    public function throwsExceptionIfGettingCharOutsideCollectionLimitsDataProvider(): array
+    public static function throwsExceptionIfGettingCharOutsideCollectionLimitsDataProvider(): array
     {
         $charset = ['a', 'b', 'c'];
 
@@ -126,13 +123,9 @@ class AbstractCharacterPoolTest extends TestCase
     }
 
     /**
-     * @param array $charsetFixture
-     * @param int $position
-     * @param string $expectedExceptionClass
-     * @param string $expectedExceptionMessage
      * @throws ReflectionException
-     * @dataProvider throwsExceptionIfGettingCharOutsideCollectionLimitsDataProvider
      */
+    #[DataProvider('throwsExceptionIfGettingCharOutsideCollectionLimitsDataProvider')]
     public function testThrowsExceptionIfGettingCharOutsideCollectionLimits(
         array $charsetFixture,
         int $position,
@@ -160,7 +153,7 @@ class AbstractCharacterPoolTest extends TestCase
         self::assertEquals('b', $this->sut->getCharAt(1));
     }
 
-    public function correctlyChecksIfStringIsCompatibleWithCharacterPoolDataProvider(): array
+    public static function correctlyChecksIfStringIsCompatibleWithCharacterPoolDataProvider(): array
     {
         return [
             ['A', true],
@@ -173,9 +166,7 @@ class AbstractCharacterPoolTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider correctlyChecksIfStringIsCompatibleWithCharacterPoolDataProvider
-     */
+    #[DataProvider('correctlyChecksIfStringIsCompatibleWithCharacterPoolDataProvider')]
     public function testCorrectlyChecksIfStringIsCompatibleWithCharacterPool(string $s, bool $expected): void
     {
         $sut = new GenericCharacterPoolMock('AbCd');

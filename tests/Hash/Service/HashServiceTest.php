@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cryptography\Tests\Hash\Service;
 
+use Cryptography\Hash\Exception\HashServiceUnmanagedException;
 use Cryptography\Tests\CustomTestCase;
-use SodiumException;
 use Cryptography\Hash\Service\HashService;
 
 class HashServiceTest extends CustomTestCase
@@ -19,7 +19,7 @@ class HashServiceTest extends CustomTestCase
     }
 
     /**
-     * @throws SodiumException
+     * @throws HashServiceUnmanagedException
      */
     public function testHashesCorrectly(): void
     {
@@ -29,11 +29,12 @@ class HashServiceTest extends CustomTestCase
     }
 
     /**
-     * @throws SodiumException
+     * @throws HashServiceUnmanagedException
      */
     public function testVerifiesCorrectly(): void
     {
-        $storedHash = '$argon2id$v=19$m=65536,t=2,p=1$wxPZ7GMy466cijsVYDJexw$FCn5ZBcDHh05gMWMIWRjIpykFS7TGPr2JEUj73AOXco';
+        $storedHash =
+            '$argon2id$v=19$m=65536,t=2,p=1$wxPZ7GMy466cijsVYDJexw$FCn5ZBcDHh05gMWMIWRjIpykFS7TGPr2JEUj73AOXco';
 
         self::assertTrue($this->sut->verifyPassword($storedHash, 'me testing'));
 

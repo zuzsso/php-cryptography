@@ -56,7 +56,7 @@ abstract class AbstractCharacterPool
         for ($i = 0; $i < $stringLengh; $i++) {
             $thisChar = $s[$i];
 
-            if (strpos($characterPoolOneLine, $thisChar) === false) {
+            if (!str_contains($characterPoolOneLine, $thisChar)) {
                 return false;
             }
         }
